@@ -1,0 +1,20 @@
+# Ship only what the extension needs. The allowlist keeps saved .sql query files,
+# source, tests, and old unpacked builds out of the VSIX.
+**
+!dist/extension.js
+!dist/query-editor.js
+!media/codicon.LICENSE.txt
+!media/codicon.ttf
+!media/db-dark.svg
+!media/db.svg
+!media/grid.css
+!media/grid.js
+!media/plug-green.svg
+!media/plug-red.svg
+!media/query-editor.css
+!media/schemas.css
+!media/schemas.js
+!media/spinner-dark.svg
+!media/spinner.svg
+!package.json
+!README.md

@@ -1,0 +1,378 @@
+{
+  "name": "vscode-sql-workbench",
+  "displayName": "SQL Workbench",
+  "description": "A simple MySQL, MariaDB, and PostgreSQL client laid out like MySQL Workbench.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:sql",
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --external:pg-native --outfile=dist/extension.js && esbuild src/query-editor-webview.ts --bundle --format=iife --outfile=dist/query-editor.js",
+    "check": "tsc --noEmit",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license",
+    "test": "node --test src/sql.test.ts src/sql-completion.test.ts src/column-completion.test.ts src/postgres-connection.test.ts src/mysql-packet-limit.test.ts src/operation-target.test.ts test/*.test.cjs",
+    "test:db": "bash test/integration/run.sh",
+    "test:vscode": "npm run package && DBCLIENT_TEST_USE_VSIX=1 bash test/integration/run.sh -- node --test test/vscode/production-ui.test.mjs"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "dbClient.queryEditor",
+        "displayName": "SQL Workbench Query Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.sql"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dbClient",
+          "title": "SQL Workbench",
+          "icon": "media/db.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "dbClientPanel",
+          "title": "SQL Workbench",
+          "icon": "media/db.svg"
+        }
+      ]
+    },
+    "views": {
+      "dbClient": [
+        {
+          "id": "dbClient.navigator",
+          "name": "Schemas",
+          "type": "webview"
+        },
+        {
+          "id": "dbClient.objectInfo",
+          "name": "Information"
+        }
+      ],
+      "dbClientPanel": [
+        {
+          "id": "dbClient.results",
+          "name": "Query Results",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "dbClient.objectInfo",
+        "contents": "Select a table, view, column, index, foreign key, or trigger to see its details."
+      }
+    ],
+    "commands": [
+      {
+        "command": "dbClient.addConnection",
+        "title": "Add Connection",
+        "category": "SQL Workbench",
+        "icon": "$(add)"
+      },
+      {
+        "command": "dbClient.editConnection",
+        "title": "Edit Connection",
+        "category": "SQL Workbench",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "dbClient.deleteConnection",
+        "title": "Delete Connection",
+        "category": "SQL Workbench",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "dbClient.disconnect",
+        "title": "Disconnect",
+        "category": "SQL Workbench"
+      },
+      {
+        "command": "dbClient.refresh",
+        "title": "Refresh Schemas",
+        "category": "SQL Workbench",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dbClient.switchConnection",
+        "title": "Switch Active Connection",
+        "category": "SQL Workbench"
+      },
+      {
+        "command": "dbClient.chooseQueryTarget",
+        "title": "Choose Query Target",
+        "category": "SQL Workbench"
+      },
+      {
+        "command": "dbClient.setDefaultSchema",
+        "title": "Set as Default Schema",
+        "category": "SQL Workbench"
+      },
+      {
+        "command": "dbClient.newQuery",
+        "title": "New Query",
+        "category": "SQL Workbench",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "dbClient.selectRows",
+        "title": "Select Rows",
+        "category": "SQL Workbench",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "dbClient.copyName",
+        "title": "Copy Name",
+        "category": "SQL Workbench"
+      },
+      {
+        "command": "dbClient.execute",
+        "title": "Run Selection or All",
+        "category": "SQL Workbench",
+        "icon": "$(run-all)",
+        "enablement": "!dbClient.executing"
+      },
+      {
+        "command": "dbClient.executeCurrent",
+        "title": "Run Statement",
+        "category": "SQL Workbench",
+        "icon": "$(play)",
+        "enablement": "!dbClient.executing"
+      },
+      {
+        "command": "dbClient.stop",
+        "title": "Stop Query",
+        "category": "SQL Workbench",
+        "icon": "$(debug-stop)",
+        "enablement": "dbClient.executing"
+      },
+      {
+        "command": "dbClient.buildSelect",
+        "title": "Build SELECT",
+        "category": "SQL Workbench",
+        "icon": "$(table)",
+        "enablement": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor"
+      },
+      {
+        "command": "dbClient.saveQueryAs",
+        "title": "Save Query As",
+        "category": "SQL Workbench",
+        "enablement": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor"
+      },
+      {
+        "command": "dbClient.setRowLimit",
+        "title": "Set Row Limit",
+        "category": "SQL Workbench",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "dbClient.clearOutput",
+        "title": "Clear Query History",
+        "category": "SQL Workbench",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "dbClient.newQuery",
+          "when": "view == dbClient.navigator",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dbClient.addConnection",
+          "when": "view == dbClient.navigator",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dbClient.refresh",
+          "when": "view == dbClient.navigator",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dbClient.disconnect",
+          "when": "view == dbClient.navigator && dbClient.singleConnection",
+          "group": "connection@1"
+        },
+        {
+          "command": "dbClient.editConnection",
+          "when": "view == dbClient.navigator && dbClient.singleConnection",
+          "group": "connection@2"
+        },
+        {
+          "command": "dbClient.deleteConnection",
+          "when": "view == dbClient.navigator && dbClient.singleConnection",
+          "group": "connection@3"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "dbClient.disconnect",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'connection'",
+          "group": "1@1"
+        },
+        {
+          "command": "dbClient.editConnection",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'connection'",
+          "group": "1@2"
+        },
+        {
+          "command": "dbClient.deleteConnection",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'connection'",
+          "group": "2@1"
+        },
+        {
+          "command": "dbClient.setDefaultSchema",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'schema'"
+        },
+        {
+          "command": "dbClient.newQuery",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'schema'",
+          "group": "1@1"
+        },
+        {
+          "command": "dbClient.selectRows",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection == 'table'",
+          "group": "1@1"
+        },
+        {
+          "command": "dbClient.copyName",
+          "when": "webviewId == 'dbClient.navigator' && webviewSection =~ /^(schema|table)$/",
+          "group": "1@2"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "dbClient.executeCurrent",
+          "when": "editorLangId == sql && activeCustomEditorId != dbClient.queryEditor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dbClient.execute",
+          "when": "editorLangId == sql && activeCustomEditorId != dbClient.queryEditor",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dbClient.stop",
+          "when": "editorLangId == sql && dbClient.executing && activeCustomEditorId != dbClient.queryEditor",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dbClient.buildSelect",
+          "when": "editorLangId == sql && activeCustomEditorId != dbClient.queryEditor",
+          "group": "navigation@4"
+        },
+        {
+          "command": "dbClient.setRowLimit",
+          "when": "editorLangId == sql && activeCustomEditorId != dbClient.queryEditor",
+          "group": "navigation@5"
+        },
+        {
+          "command": "dbClient.switchConnection",
+          "when": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor",
+          "group": "dbClient@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dbClient.executeCurrent",
+          "when": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor"
+        },
+        {
+          "command": "dbClient.execute",
+          "when": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor"
+        },
+        {
+          "command": "dbClient.chooseQueryTarget",
+          "when": "editorLangId == sql || activeCustomEditorId == dbClient.queryEditor"
+        },
+        {
+          "command": "dbClient.editConnection",
+          "when": "false"
+        },
+        {
+          "command": "dbClient.deleteConnection",
+          "when": "false"
+        },
+        {
+          "command": "dbClient.setDefaultSchema",
+          "when": "false"
+        },
+        {
+          "command": "dbClient.selectRows",
+          "when": "false"
+        },
+        {
+          "command": "dbClient.copyName",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "dbClient.execute",
+        "key": "ctrl+shift+enter",
+        "mac": "cmd+shift+enter",
+        "when": "editorTextFocus && editorLangId == sql"
+      },
+      {
+        "command": "dbClient.executeCurrent",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == sql"
+      }
+    ],
+    "configuration": {
+      "title": "SQL Workbench",
+      "properties": {
+        "dbClient.rowLimit": {
+          "type": "integer",
+          "default": 1000,
+          "minimum": 0,
+          "description": "Maximum rows displayed for a result. Select Rows and simple reads also stop on the server at this limit (see the README). 0 disables the cap."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "mysql2": "3.26.0",
+    "pg": "8.23.1"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.1"
+    }
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/vscode": "~1.90.0",
+    "@vscode-elements/elements": "^2.5.1",
+    "@vscode/vsce": "^4.1.1",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

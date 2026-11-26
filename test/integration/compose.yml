@@ -1,0 +1,82 @@
+# Disposable integration fixtures. Start through start.sh so the project name,
+# anonymous volumes, TLS files, and host ports are all unique per run.
+services:
+  mysql:
+    image: mysql:8@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    user: root
+    environment:
+      MYSQL_ROOT_PASSWORD: dbclient-local-only-root
+      MYSQL_DATABASE: shop
+    ports: ["127.0.0.1::3306"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/20-fixture.sql:ro
+      - ${DBCLIENT_TEST_TLS_DIR:?DBCLIENT_TEST_TLS_DIR must point to generated TLS files}:/tls:ro
+    command:
+      - bash
+      - -ec
+      - |
+        install -d -m 0700 -o mysql -g mysql /run/dbclient-tls
+        install -m 0600 -o mysql -g mysql /tls/{ca.crt,server.crt,server.key} /run/dbclient-tls/
+        exec docker-entrypoint.sh mysqld --ssl-ca=/run/dbclient-tls/ca.crt \
+          --ssl-cert=/run/dbclient-tls/server.crt --ssl-key=/run/dbclient-tls/server.key
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -pdbclient-local-only-root --silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mariadb:
+    image: mariadb:11@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
+    command: ["--performance-schema=ON"]
+    environment:
+      MARIADB_ROOT_PASSWORD: dbclient-local-only-root
+      MARIADB_DATABASE: shop
+    ports: ["127.0.0.1::3306"]
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ../seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/20-fixture.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  postgres:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    user: root
+    environment:
+      POSTGRES_PASSWORD: dbclient-local-only-root
+      POSTGRES_DB: shop
+    ports: ["127.0.0.1::5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/20-fixture.sql:ro
+      - ${DBCLIENT_TEST_TLS_DIR:?DBCLIENT_TEST_TLS_DIR must point to generated TLS files}:/tls:ro
+    command:
+      - bash
+      - -ec
+      - |
+        cp /tls/server.crt /var/lib/postgresql/server.crt
+        cp /tls/server.key /var/lib/postgresql/server.key
+        cp /tls/ca.crt /var/lib/postgresql/ca.crt
+        chown postgres:postgres /var/lib/postgresql/ca.crt /var/lib/postgresql/server.crt /var/lib/postgresql/server.key
+        chmod 600 /var/lib/postgresql/server.key
+        exec docker-entrypoint.sh postgres \
+          -c ssl=on \
+          -c ssl_ca_file=/var/lib/postgresql/ca.crt \
+          -c ssl_cert_file=/var/lib/postgresql/server.crt \
+          -c ssl_key_file=/var/lib/postgresql/server.key
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shop"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql_data:
+  mariadb_data:
+  postgres_data:

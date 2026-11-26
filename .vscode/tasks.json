@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build dev extension",
+      "detail": "Build, then stage .dev-extension/ as local.vscode-sql-workbench-dev so F5 never sees production connections or passwords.",
+      "type": "shell",
+      "command": "npm run build && python3 scripts/rebuild-vsix.py --stage-dev-extension",
+      "problemMatcher": []
+    }
+  ]
+}

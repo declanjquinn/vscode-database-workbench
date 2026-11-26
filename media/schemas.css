@@ -1,0 +1,203 @@
+@font-face {
+  font-family: codicon;
+  src: url("codicon.ttf") format("truetype");
+  font-display: block;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--vscode-sideBar-background);
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  font: var(--vscode-font-weight, normal) var(--vscode-font-size, 13px) var(--vscode-font-family, sans-serif);
+}
+
+[hidden] { display: none !important; }
+
+#tree {
+  /* Match the distance from a row's chevron center to its icon center. */
+  --indent: 19px;
+  min-height: 100vh;
+  user-select: none;
+}
+
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  line-height: 22px;
+  padding-inline-end: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  outline-offset: -1px;
+}
+
+.modern .tree-row {
+  margin-inline: var(--vscode-spacing-size40, 4px);
+  border-radius: var(--vscode-cornerRadius-small, 4px);
+}
+
+.tree-row:hover {
+  background-color: var(--vscode-list-hoverBackground);
+  color: var(--vscode-list-hoverForeground, inherit);
+  outline: 1px dashed var(--vscode-contrastActiveBorder, transparent);
+}
+
+.tree-row[aria-selected="true"] {
+  background-color: var(--vscode-list-inactiveSelectionBackground);
+  color: var(--vscode-list-inactiveSelectionForeground, inherit);
+  outline: 1px dotted var(--vscode-contrastActiveBorder, transparent);
+}
+
+:is(#tree:focus-within, .vscode-context-menu-visible #tree) .tree-row[aria-selected="true"] {
+  background-color: var(--vscode-list-activeSelectionBackground);
+  color: var(--vscode-list-activeSelectionForeground, inherit);
+}
+
+.tree-row:focus {
+  outline: 1px solid var(--vscode-list-focusOutline, var(--vscode-focusBorder));
+}
+
+#tree .tree-row[aria-selected="true"]:focus {
+  background-color: var(--vscode-list-focusAndSelectionBackground, var(--vscode-list-activeSelectionBackground));
+  color: var(--vscode-list-focusAndSelectionForeground, var(--vscode-list-activeSelectionForeground, inherit));
+  outline-color: var(--vscode-list-focusAndSelectionOutline, var(--vscode-contrastActiveBorder, var(--vscode-list-focusOutline)));
+}
+
+.codicon {
+  display: inline-block;
+  color: var(--vscode-icon-foreground, inherit);
+  font: normal normal normal 16px/1 codicon;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tree-row[aria-selected="true"] .tree-icon .codicon { color: inherit; }
+
+:is(#tree:focus-within, .vscode-context-menu-visible #tree) .tree-row[aria-selected="true"] :is(.twistie, .row-action) .codicon {
+  color: var(--vscode-list-activeSelectionIconForeground, var(--vscode-list-activeSelectionForeground, inherit));
+}
+
+.tree-icon, .twistie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  width: 16px;
+  height: 100%;
+  padding-inline-end: 6px;
+}
+
+.twistie {
+  padding-inline-start: calc(8px + var(--depth) * var(--indent));
+  transform: translateX(3px);
+}
+
+.tree-row[aria-expanded="false"] .twistie .codicon { transform: rotate(-90deg); }
+
+.tree-row[aria-busy="true"] .twistie .codicon {
+  animation: spin 1.25s steps(30) infinite;
+}
+
+.vscode-reduce-motion .tree-row[aria-busy="true"] .twistie .codicon { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tree-row[aria-busy="true"] .twistie .codicon { animation: none; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tree-icon img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.tree-icon .dark { display: none; }
+:is(.vscode-dark, .vscode-high-contrast) .tree-icon .dark { display: block; }
+:is(.vscode-dark, .vscode-high-contrast) .tree-icon .light { display: none; }
+
+.indent-guides {
+  position: absolute;
+  inset-block: 0;
+  /* Center the 1px guide on the chevron's 19px axis. */
+  inset-inline-start: 18.5px;
+  display: flex;
+  pointer-events: none;
+}
+
+.indent-guide {
+  box-sizing: border-box;
+  width: var(--indent);
+  border-inline-start: 1px solid transparent;
+}
+
+:is(#tree:hover, #tree[data-indent-guides="always"]) .indent-guide {
+  border-color: var(--vscode-tree-inactiveIndentGuidesStroke);
+}
+
+#tree .indent-guide.active {
+  border-color: var(--vscode-tree-indentGuidesStroke);
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.description {
+  margin-inline-start: .5em;
+  font-size: .9em;
+  opacity: .7;
+}
+
+.vscode-light .description { opacity: .95; }
+.tree-row:is([aria-selected="true"], :focus) .description { opacity: 1; }
+
+.row-action {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--vscode-cornerRadius-small, 4px);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.row-action:hover {
+  background-color: var(--vscode-toolbar-hoverBackground);
+  outline: 1px dashed var(--vscode-toolbar-hoverOutline, transparent);
+  outline-offset: -1px;
+}
+
+button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+#add-connection {
+  display: block;
+  width: min(300px, 100% - 40px);
+  margin: 1em auto 0;
+  padding: 4px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  font: inherit;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+#add-connection:hover { background-color: var(--vscode-button-hoverBackground); }
+
+#database-status { margin: 8px 12px; }

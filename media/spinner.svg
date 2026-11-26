@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke-linecap="round">
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: no-preference) {
+      g { animation: spin 1s steps(24) infinite; transform-origin: 8px 8px; }
+    }
+  </style>
+  <defs><path id="arc" d="M8 2.5a5.5 5.5 0 1 1-5.5 5.5"/></defs>
+  <g>
+    <use href="#arc" stroke="#f3f3f3" stroke-width="3.5"/>
+    <use href="#arc" stroke="#424242" stroke-width="1.5"/>
+  </g>
+</svg>

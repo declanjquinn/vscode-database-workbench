@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")/scripts/rebuild-vsix.py\"",
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")/scripts/rebuild-vsix.py\"",
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")/scripts/rebuild-vsix.py\"",
+            "timeout": 360,
+            "statusMessage": "Checking whether to rebuild and reinstall the extension VSIX"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")/scripts/rebuild-vsix.py\"",
+            "timeout": 360,
+            "statusMessage": "Checking whether to rebuild and reinstall the extension VSIX"
+          }
+        ]
+      }
+    ]
+  }
+}

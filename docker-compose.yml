@@ -1,0 +1,17 @@
+# Throwaway databases for `npm run test:db` and manual testing. Bound to localhost only.
+services:
+  mysql:
+    image: mysql:8@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+    environment: { MYSQL_ROOT_PASSWORD: test, MYSQL_DATABASE: shop }
+    ports: ["127.0.0.1:33306:3306"]
+    volumes: ["./test/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro"]
+  mariadb:
+    image: mariadb:11@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
+    environment: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: shop }
+    ports: ["127.0.0.1:33307:3306"]
+    volumes: ["./test/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro"]
+  postgres:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment: { POSTGRES_PASSWORD: test, POSTGRES_DB: shop }
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["./test/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro"]
